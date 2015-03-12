@@ -1,24 +1,49 @@
-The main app architecture of the Periodic project can be distilled into three parts:
+The main app architecture of the Periodic project can be distilled into four parts:
 
 1. Sifteo Cube Management
 2. Element Cube
 3. Element Core
+4. Reaction Processing
 
 # Architecture
 
-## Sifteo Cube Management (main.cpp)
+[![System overview](http://i.imgur.com/1bIB8u3.png)](http://i.imgur.com/1bIB8u3.png)
 
-This portion of the app is responsible for listening to Sifteo SDK events and dispatching them to `ElementCube`s. It also manages the `ElementCube`s in general.
+## Sifteo Cube Management (main.cpp - PeriodicCore above)
 
-Its most important role is that it figured out what elements are involved in a reaction, and dispatches those reactions to each relevant `ElementCube`.
+This portion of the app is responsible for listening to Sifteo SDK events and dispatching them to the reaction processing system. It also wrangles the `ElementCube`s and triggers their rendering.
 
-## Element Cube (ElementCube.cpp)
+Its most important role is that it figures out what elements are involved in a reaction, and creates a `Reaction` instance for processing.
+
+## Element Cube (ElementCube)
 
 An `ElementCube` wraps an instance of `Element` primarily to provide rendering facilities for that `Element` and to associate it with a specific `Cube`. It also provides some utility methods for managing the state of the element on the cube.
 
-## Element Core (Element.cpp)
+## Element Core (Element)
 
-An `Element` is primarily responsible for handling the database of available elements on the periodic table. It is also responsible for processing reactions between other elements.
+An `Element` is primarily responsible for handling the database of available elements on the periodic table. It is also responsible for maintaining `Bond` information with other `Element`s and mutating its own state to a specific `Reaction`, `Compound` pair. Additionally, `Element` contains many utility functions for getting information about `Element`s it has bonds with.
+
+## Reaction Processing (Reaction, Element, Compound, Bond, BondSolution)
+
+By far the most complex portion of the Periodic system is the reaction processing.
+
+Following is a short list of important associations in the reaction processing system.
+
+* Every `Element` is involved in exactly one `Reaction` at most, all `Element`s in a `Reaction` are connected (perhaps indirectly) by a `Bond`.
+* Each `Element` has up to four `Bond`s with other `Element`s. Each `Bond` may have many `BondSolution`s associated between it and a `Compound`.
+* A `Compound` is a potential result of a `Reaction`. Each `Reaction` may contain many `Compound`s. The `Reaction.Process` method determines which `Compound` will be displayed to the user, this `Compound` will become the `currentCompound` for each `Element` it is associated with and that `Compound` is what will be used to mutate the `Element`s in `Element.ApplyCompound`.
+
+### Flow of events
+
+Follows is a rough overview of the flow of control, starting in `PeriodicCore.ProcessNeighborhood`:
+
+1. A `Reaction` is created with a single `Element` in it, representing the root `Element`.
+2. All neighbors of that `Element` are added to the `Reaction` via `Element.AddBond`.
+3. Perform 2 recursively for each of those newly added neighbor `Element`s until no more new cubes can be added.
+4. Call `Reaction.Process` to process the reaction.
+5. Process the `Element`s in this `Reaction` to see if they might form a `Compound`. If we find a (potential) `Compound`, we create a new one and set all the relevant bond information for that `Compound` in each `Element` involved in the `Compound`.
+6. Determine the ideal `Compound` to be displayed to the user. (Right now, this algorithm is "Prefer the `Compound` with the most elements that doesn't contain potential bonds.")
+7. Apply that `Compound` to relevant `Element`s via `Compound.Apply`, which invokes `Element.ApplyCompound`.
 
 # General Notes
 
