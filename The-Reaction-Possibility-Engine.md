@@ -33,7 +33,7 @@ Logical nodes are a type of pass-through nodes, but they don't usually check any
 
 A `NoOpNode` does nothing directly. It doesn't affect how children are processed, and it always outputs its input. It is, however, useful for grouping reaction nodes together under nodes that affect children processing logic (such as the `EitherOrNode`.) They can be used to represent a concept similar to the scope braces ( `{...}` ) in C.
 
-An `EitherOrNode` is used to allow multiple paths to be taken by the possible compound. It only requires a single child to succeed in order to be considered a successful branch of the possible compound processing tree. Additionally, it does do short-circuit logic; so only the first succeeding branch is actually processed.
+An `EitherOrNode` is used to allow multiple paths to be taken by the possible compound. It only requires a single child to succeed in order to be considered a successful branch of the possible compound processing tree. Additionally, it does do short-circuit logic; so only the first succeeding branch is actually processed. Children are processed from first-added to last-added.
 
 # Example potential compounds
 
@@ -56,7 +56,7 @@ Here is an example of a very simple possible compound definition for lithium iod
 
 The object diagram of this possible compound looks like this:
 
-![](http://i.imgur.com/YT7aiDS.png)
+[![](http://i.imgur.com/YT7aiDS.png)](http://i.imgur.com/YT7aiDS.png)
 
 So if we have the elements `[I][Li]`:
 
@@ -154,7 +154,7 @@ The possible compound definition looks like this:
 
 This one is obviously a bit more complex than the last one, but it will hopefully make more sense with diagram of what is happening.
 
-![](http://i.imgur.com/xczU4LI.png)
+[![](http://i.imgur.com/xczU4LI.png)](http://i.imgur.com/xczU4LI.png)
 
 So in this example, `beFilter` is the condition of our "if statement" and `or1` allows us to have more than one possible outcome for success.
 
@@ -162,3 +162,63 @@ Remember that all nodes can cause success and failure, so everything is a bool. 
 
 Another thing worth pointing out here is that bonds aren't applied by the logical nodes, but by the final `be_#` and `else_#` nodes. Remember, the logical nodes keep passing the input along, so the input to those final nodes is still the alkali earth from the beginning.
 
+# Example of compounds with long chains of elements
+
+There are special considerations to be made for compounds where there is a chain of elements away from the root with a common ancestor. Take perchloric acid for example:
+
+[![Image by Benjah-bmm27](http://i.imgur.com/dnhaq9C.png)](http://commons.wikimedia.org/wiki/File:Perchloric-acid-2D-dimensions.png)
+
+Let's say we do the human-logical thing and choose the chlorine as the root node (Note that it is possible in this case to use the hydrogen as the root node and avoid the issue discussed here entirely, but that isn't the point.)
+
+Here is the possible compound definition for perchloric acid:
+
+    namespace PerchloricAcid
+    {
+        ElementSymbolFilterNode root("Cl");
+        ElementSymbolNode node_1("O");
+        ElementSymbolNode node_1_1("H");
+        ElementSymbolNode node_2("O");
+        ElementSymbolNode node_3("O");
+        ElementSymbolNode node_4("O");
+
+        void Initialize()
+        {
+            root.AddChild(&node_1);
+            root.AddChild(&node_2);
+            root.AddChild(&node_3);
+            root.AddChild(&node_4);
+
+            node_1.AddChild(&node_1_1);
+
+            node_1.SetBondInfo(BondType_Covalent, 1);
+            node_2.SetBondInfo(BondType_Covalent, 2);
+            node_3.SetBondInfo(BondType_Covalent, 2);
+            node_4.SetBondInfo(BondType_Covalent, 2);
+
+            node_1_1.SetBondInfo(BondType_Covalent, 1);
+
+            CompoundDatabaseRoot.AddChild(&root);
+        }
+    }
+
+The object diagram for this definition is as follows:
+
+[![](http://i.imgur.com/ARB9SEA.png)](http://i.imgur.com/ARB9SEA.png)
+
+The fact that `node_1` is the first child is _very_ important. It is the longest chain starting with an oxygen that branches off the common `root` chlorine. If the longest chain isn't the first child, you can experience some erratic behavior with reaction processing. Sometimes a reaction will work, and sometimes it won't - seemingly at random. (In reality, the order is influenced by the cube IDs used for each element, the sides the elements are touching each other on, etc.)
+
+If we moved `node_2` to be the first child (as in the following diagram), it might take the oxygen that `node_1` needs to use in order to find the hydrogen. This results in a failed reaction because the hydrogen is never found. (The reaction possibility engine is not like regular expressions where it backpedals and tries different permutations of mutually satisfied conditions.)
+
+[![](http://i.imgur.com/Jn5uorM.png)](http://i.imgur.com/Jn5uorM.png)
+
+So if we have a reaction like this:
+
+[![](http://i.imgur.com/3O63lrg.png)](http://i.imgur.com/3O63lrg.png)
+
+Where:
+* The green `[Cl]` is used as the `root`
+* The blue `[O]` is used for `node_2`
+* Each red `[O]` fails for `node_1` because `node_1_1` fails on each one.
+* The `[H]` is gray because it is never even considered by any node.
+
+The point is: since the blue `[O]` is reserved by `node_2`, it is never considered for `node_1`, and therefore `node_1_1` never sees the `[H]`.
