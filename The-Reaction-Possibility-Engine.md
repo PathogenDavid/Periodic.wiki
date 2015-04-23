@@ -151,3 +151,14 @@ The possible compound definition looks like this:
             CompoundDatabaseRoot.AddChild(&halogenRoot);
         }
     }
+
+This one is obviously a bit more complex than the last one, but it will hopefully make more sense with diagram of what is happening.
+
+![](http://i.imgur.com/xczU4LI.png)
+
+So in this example, `beFilter` is the condition of our "if statement" and `or1` allows us to have more than one possible outcome for success.
+
+Remember that all nodes can cause success and failure, so everything is a bool. All nodes (except `EitherOrNode`) act like an logical and operator between the results of their children. Therefore, the else_1 and else_2 would not act correctly if they were directly under `or1`. (If they were, only one halogen would be necessary to satisfy the possible compound when the root isn't Be. Additionally, only one of the two bonds would be created. This is very wrong.)
+
+Another thing worth pointing out here is that bonds aren't applied by the logical nodes, but by the final `be_#` and `else_#` nodes. Remember, the logical nodes keep passing the input along, so the input to those final nodes is still the alkali earth from the beginning.
+
