@@ -45,6 +45,10 @@ Follows is a rough overview of the flow of control, starting in `PeriodicCore.Pr
 6. Determine the ideal `Compound` to be displayed to the user. (Right now, this algorithm is "Prefer the `Compound` with the most elements that doesn't contain potential bonds.")
 7. Apply that `Compound` to relevant `Element`s via `Compound.Apply`, which invokes `Element.ApplyCompound`.
 
+### Details of potential reaction processing
+
+Please refer to [the reaction possibility engine page](https://github.com/PathogenDavid/Periodic/wiki/The-Reaction-Possibility-Engine) for details on how it works.
+
 # General Notes
 
 ## Static Allocation
