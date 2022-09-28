@@ -1,4 +1,4 @@
-Graphics rendering in the period project is done using the FB32 graphics mode. (Details about the specific graphics modes available on the Sifteo platform can be found in [the Sifteo SDK documentation](https://developers.sifteo.com/docs/SifteoSDK/1.0.0/gfx.html).) This mode is limited in that it uses 32 by 32 pixels and a 16 color palette. While this may seem limited (especially considering that the Sifteo screens are 128 pixels squared), it was necessary to allow both reliable, flicker-free animation and color.
+Graphics rendering in the period project is done using the FB32 graphics mode. (Details about the specific graphics modes available on the Sifteo platform can be found in [the Sifteo SDK documentation](https://web.archive.org/web/20140809050213/https://developers.sifteo.com/docs/SifteoSDK/1.0.0/gfx.html).) This mode is limited in that it uses 32 by 32 pixels and a 16 color palette. While this may seem limited (especially considering that the Sifteo screens are 128 pixels squared), it was necessary to allow both reliable, flicker-free animation and color.
 
 # Evaluation
 
