@@ -7,21 +7,21 @@ At the beginning of the project, many different graphics modes were evaluated fo
 Here are the different tests that were performed, along with their upsides and downsides:
 
 * Windowed Sprites (`EDT_WINDOWED_SPRITES`)
- * Animates several sprites back and forth across the screen. This uses the `BG0_SPR_BG1` graphics mode. It was intended to explore the possibility of exceeding the typical 8 sprite limit by rapidly refreshing only half of the screen.
- * **PROS**: With two tile-based background layers and up to 16 sprites, this mode offers a lot of visual precision, color, and animation.
- * **CONS**: The sprites flicker, especially at the bottom half of the cube. It also suffers some complex issues with how animated sprites can appear on the screen.
+    * Animates several sprites back and forth across the screen. This uses the `BG0_SPR_BG1` graphics mode. It was intended to explore the possibility of exceeding the typical 8 sprite limit by rapidly refreshing only half of the screen.
+    * **PROS**: With two tile-based background layers and up to 16 sprites, this mode offers a lot of visual precision, color, and animation.
+    * **CONS**: The sprites flicker, especially at the bottom half of the cube. It also suffers some complex issues with how animated sprites can appear on the screen.
 * FB Mode 32 (`EDT_FB_COLOR`)
- * Animates several differently colored pixels back and forth across the screen.
- * **PROS**: Has color, is very fast to update, no flicker, stuff can appear anywhere.
- * **CONS**: Pretty low resolution, limited number of colors. What seems to be a bug in the Sifteo cubes causes some artifacts on occasion. Framerate is smoother than windowed sprites, but animation is chunky due to low resolution. The Sifteo asset pipeline doesn't offer any support for this mode.
+    * Animates several differently colored pixels back and forth across the screen.
+    * **PROS**: Has color, is very fast to update, no flicker, stuff can appear anywhere.
+    * **CONS**: Pretty low resolution, limited number of colors. What seems to be a bug in the Sifteo cubes causes some artifacts on occasion. Framerate is smoother than windowed sprites, but animation is chunky due to low resolution. The Sifteo asset pipeline doesn't offer any support for this mode.
 * FB Mode 64 (`EDT_FB_BW`)
- * Animates several white pixels back and forth across a black screen.
- * **PROS**: Same as FB Mode 32, but higher resolution and without color.
- * **CONS**: Only two colors (effectively a background and a foreground), which made this mode unacceptable for us.
+    * Animates several white pixels back and forth across a black screen.
+    * **PROS**: Same as FB Mode 32, but higher resolution and without color.
+    * **CONS**: Only two colors (effectively a background and a foreground), which made this mode unacceptable for us.
 * Screen flicker (`EDT_FULL_CLEAR`)
- * This mode was intended simply as a stress test of the Sifteo graphics system.
+    * This mode was intended simply as a stress test of the Sifteo graphics system.
 * Circle (`EDT_CIRCLE`)
- * This mode is to test fast full-screen animation of the FB64 mode in a way that was easier to demonstrate to our client.
+    * This mode is to test fast full-screen animation of the FB64 mode in a way that was easier to demonstrate to our client.
 
 We would've liked to use the windowed sprites method, but the flicker was simply too annoying, and having to be careful with where animated bits went was a little frustrating. In the end, we felt that using FB32 mode was the best of all our options, so it is what the project uses.
 
